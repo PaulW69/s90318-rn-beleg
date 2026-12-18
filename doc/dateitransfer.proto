@@ -1,0 +1,45 @@
+// Dateitransfer-Protokoll mit Protocol Buffers
+
+// Kompilieren: ./build.sh  (protoc --java_out=java dateitransfer.proto)
+
+syntax = "proto3";
+
+package dateitransfer;
+
+option java_package = "dateitransfer.proto";
+option java_multiple_files = true;
+
+// Jedes UDP-Paket enthaelt genau eine Packet-Nachricht
+message Packet {
+  uint32 session_id = 1;
+  uint32 seq = 2;              // Paketnummer (Start = 0)
+
+  oneof content {
+    Start start = 3;
+    Data data = 4;
+    End end = 5;
+    Ack ack = 6;
+  }
+}
+
+// Client -> Server: erstes Paket
+message Start {
+  uint64 file_length = 1;
+  string file_name = 2;
+}
+
+// Client -> Server: Dateiinhalt
+message Data {
+  bytes payload = 1;
+}
+
+// Client -> Server: letztes Paket mit CRC der Datei
+message End {
+  fixed32 file_crc = 1;
+}
+
+// Server -> Client: Bestaetigung
+message Ack {
+  uint32 window = 1;           // Fenstergroesse
+  fixed32 file_crc = 2;        // nur im letzten ACK
+}

@@ -1,0 +1,16 @@
+#!/bin/bash
+# usage client: filetransfer client <host> <port> <datei> [fenster]
+# usage server: filetransfer server <port>
+
+dir="$(dirname "$(readlink -f "$0")")"
+
+if [ ! -f "$dir/bin/FileCopy.class" ]; then
+  echo "filetransfer: bin/FileCopy.class nicht gefunden, zuerst make.sh ausfuehren" >&2
+  exit 1
+fi
+
+if [ "$1" = "client" ] && [ $# -eq 4 ]; then
+  set -- "$@" 1
+fi
+
+exec java -cp "$dir/bin" FileCopy "$@"
